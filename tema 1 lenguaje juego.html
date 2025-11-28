@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Reporteros Exploradores – Textos informativos</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    *{
+      box-sizing:border-box;
+      margin:0;
+      padding:0;
+      font-family:Arial, Helvetica, sans-serif;
+    }
+    body{
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      background:linear-gradient(135deg,#4f8dfb,#7fb3ff);
+      padding:10px;
+    }
+    #game{
+      width:100%;
+      max-width:960px;
+      background:#f7f9fc;
+      border-radius:18px;
+      box-shadow:0 10px 25px rgba(0,0,0,.2);
+      padding:18px 18px 14px;
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+    }
+    header{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:8px;
+    }
+    header h1{
+      font-size:22px;
+      color:#123a63;
+    }
+    header small{
+      font-size:11px;
+      color:#355;
+      display:block;
+    }
+    #levelInfo{
+      font-size:13px;
+      color:#234;
+    }
+    #progressBarOuter{
+      width:160px;
+      height:10px;
+      border-radius:999px;
+      background:#dbe7ff;
+      overflow:hidden;
+    }
+    #progressBarInner{
+      height:100%;
+      width:0%;
+      border-radius:999px;
+      background:linear-gradient(90deg,#1abc9c,#2ecc71);
+      transition:width .3s;
+    }
+
+    #topStrip{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+      flex-wrap:wrap;
+      font-size:12px;
+      color:#234;
+    }
+
+    #mainArea{
+      background:#ecf3ff;
+      border-radius:14px;
+      padding:12px;
+      min-height:320px;
+    }
+
+    .titleMain{
+      font-size:18px;
+      margin-bottom:4px;
+      color:#123a63;
+      text-align:center;
+    }
+    .subtitle{
+      font-size:12px;
+      color:#455;
+      text-align:center;
+      margin-bottom:10px;
+    }
+
+    .center{
+      text-align:center;
+    }
+
+    button{
+      cursor:pointer;
+    }
+    .btn{
+      border:none;
+      border-radius:16px;
+      padding:6px 16px;
+      font-size:13px;
+      font-weight:bold;
+      background:#4f8dfb;
+      color:#fff;
+      box-shadow:0 2px 4px rgba(0,0,0,.15);
+    }
+    .btn-secondary{
+      background:#95a5a6;
+    }
+    .btn-small{
+      padding:4px 10px;
+      font-size:11px;
+      border-radius:12px;
+    }
+    .btn-success{
+      background:#1abc9c;
+    }
+    .btn-danger{
+      background:#e74c3c;
+    }
+
+    /* Tarjetas generales */
+    .card{
+      background:#fff;
+      border-radius:14px;
+      padding:10px;
+      box-shadow:0 2px 4px rgba(0,0,0,.08);
+      margin-bottom:8px;
+    }
+
+    /* ===== NIVEL 1 (emparejar imagen-texto) ===== */
+    .level1-layout{
+      display:grid;
+      grid-template-columns:1.2fr 1.8fr;
+      gap:10px;
+    }
+    .imageGrid, .textGrid{
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(90px,1fr));
+      gap:8px;
+    }
+    .imgCard, .textCard{
+      background:#ffffff;
+      border-radius:12px;
+      padding:10px;
+      text-align:center;
+      font-size:12px;
+      border:2px solid transparent;
+      transition:.2s;
+      min-height:70px;
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+      align-items:center;
+      box-shadow:0 2px 4px rgba(0,0,0,.06);
+    }
+    .imgCard span.emoji{
+      font-size:32px;
+      margin-bottom:4px;
+    }
+    .clickable:hover{
+      transform:translateY(-2px);
+      box-shadow:0 4px 8px rgba(0,0,0,.15);
+    }
+    .selected{
+      border-color:#f1c40f;
+      background:#fff7d1;
+    }
+    .correct{
+      border-color:#2ecc71!important;
+      background:#eafaf1!important;
+    }
+    .incorrectFlash{
+      animation:flashRed .3s;
+    }
+    @keyframes flashRed{
+      0%{background:#ffe5e5;}
+      100%{background:#ffffff;}
+    }
+
+    /* ===== NIVEL 2 (texto + preguntas) ===== */
+    .infoText{
+      background:#ffffff;
+      border-radius:12px;
+      padding:10px;
+      font-size:13px;
+      line-height:1.4;
+      color:#234;
+      box-shadow:0 2px 4px rgba(0,0,0,.05);
+    }
+    .questionBlock{
+      margin-top:8px;
+      padding:8px;
+      border-radius:10px;
+      background:#f5f8ff;
+    }
+    .questionBlock p{
+      font-size:13px;
+      margin-bottom:6px;
+    }
+    .optionsRow{
+      display:flex;
+      flex-wrap:wrap;
+      gap:6px;
+    }
+    .optionBtn{
+      border:none;
+      border-radius:14px;
+      padding:5px 10px;
+      font-size:12px;
+      background:#ffffff;
+      color:#234;
+      box-shadow:0 1px 2px rgba(0,0,0,.1);
+    }
+    .optionBtn.correctOpt{
+      background:#eafaf1;
+      border:1px solid #2ecc71;
+      color:#127a4a;
+    }
+    .optionBtn.wrongOpt{
+      background:#fdeaea;
+      border:1px solid #e74c3c;
+      color:#a01515;
+    }
+
+    /* ===== NIVEL 3 (clasificar textos) ===== */
+    .level3-layout{
+      display:grid;
+      grid-template-columns:1.4fr 1.6fr;
+      gap:12px;
+    }
+    .textBoxLevel3{
+      background:#ffffff;
+      border-radius:12px;
+      padding:10px;
+      font-size:13px;
+      line-height:1.4;
+      color:#234;
+      box-shadow:0 2px 4px rgba(0,0,0,.07);
+    }
+    .choiceButtons{
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+      justify-content:center;
+    }
+
+    /* Mensajes */
+    #feedback{
+      font-size:13px;
+      margin-top:6px;
+      min-height:18px;
+      text-align:center;
+    }
+    .ok{
+      color:#1e8449;
+    }
+    .bad{
+      color:#c0392b;
+    }
+
+    footer{
+      margin-top:4px;
+      font-size:10px;
+      color:#567;
+      text-align:right;
+    }
+
+    /* RESPONSIVE */
+    @media (max-width:700px){
+      .level1-layout,
+      .level3-layout{
+        grid-template-columns:1fr;
+      }
+      header{
+        flex-direction:column;
+        align-items:flex-start;
+      }
+      #progressBarOuter{
+        width:120px;
+      }
+    }
+  </style>
+</head>
+<body>
+<div id="game">
+  <header>
+    <div>
+      <h1>Reporteros Exploradores</h1>
+      <small>Juego sobre textos informativos (7–8 años)</small>
+    </div>
+    <div style="text-align:right;">
+      <div id="levelInfo">Nivel 1 de 3</div>
+      <div id="progressBarOuter">
+        <div id="progressBarInner"></div>
+      </div>
+    </div>
+  </header>
+
+  <div id="topStrip">
+    <div>🏅 Puntaje: <span id="score">0</span></div>
+    <div>✔️ Aciertos: <span id="hits">0</span> / <span id="total">0</span></div>
+    <div class="center">
+      <button class="btn-small btn-secondary" onclick="showInstructions()">Ver instrucciones</button>
+    </div>
+  </div>
+
+  <main id="mainArea">
+    <!-- Aquí se dibujan los niveles -->
+  </main>
+
+  <div id="feedback"></div>
+
+  <footer>
+    Consejo para la maestra/o: acompaña la lectura en voz alta y comenta con los niños qué datos están aprendiendo.
+  </footer>
+</div>
+
+<script>
+/* ======= ESTADO GLOBAL ======= */
+let currentLevel = 0;   // 0 pantalla inicio – luego 1, 2, 3
+let score = 0;
+let hits = 0;
+let totalTasks = 0;
+
+/* ======= DATOS NIVEL 1: EMPAREJAR ======= */
+const level1Pairs = [
+  {
+    id:"perro",
+    emoji:"🐶",
+    text:"El perro es un animal doméstico que vive con las personas."
+  },
+  {
+    id:"volcan",
+    emoji:"🌋",
+    text:"El volcán es una montaña que puede expulsar lava muy caliente."
+  },
+  {
+    id:"arbol",
+    emoji:"🌳",
+    text:"El árbol es una planta grande que da sombra y oxígeno."
+  },
+  {
+    id:"escuela",
+    emoji:"🏫",
+    text:"La escuela es el lugar donde los niños aprenden y conviven."
+  }
+];
+
+let selectedCard = null;   // para nivel 1
+
+/* ======= DATOS NIVEL 2: TEXTO + PREGUNTAS ======= */
+const level2Data = {
+  title:"Los delfines",
+  text:`Los delfines son animales que viven en el mar. 
+Son mamíferos, es decir, respiran aire y cuidan a sus crías. 
+Pueden comunicarse entre ellos mediante sonidos y saltos. 
+A muchos delfines les gusta nadar cerca de los barcos.`,
+  questions:[
+    {
+      q:"¿De qué trata principalmente este texto?",
+      options:["De un barco que viaja por el mar","De los delfines y cómo son","De una niña que aprendió a nadar"],
+      correctIndex:1
+    },
+    {
+      q:"¿Dónde viven los delfines?",
+      options:["En la selva","En el mar","En el desierto"],
+      correctIndex:1
+    },
+    {
+      q:"¿Cómo se comunican los delfines?",
+      options:["Con sonidos y saltos","Con lápiz y papel","Con mensajes por teléfono"],
+      correctIndex:0
+    }
+  ]
+};
+let answeredQuestions = 0;
+
+/* ======= DATOS NIVEL 3: CLASIFICAR TEXTOS ======= */
+const level3Texts = [
+  {
+    text:"Las ballenas son los animales más grandes del planeta y viven en los océanos.",
+    type:"informativo"
+  },
+  {
+    text:"Había una vez una ballena que quería volar como los pájaros del cielo.",
+    type:"cuento"
+  },
+  {
+    text:"El corazón es un órgano que bombea sangre a todo el cuerpo.",
+    type:"informativo"
+  },
+  {
+    text:"Una tarde, el lápiz mágico decidió escaparse del estuche para dibujar estrellas.",
+    type:"cuento"
+  }
+];
+let level3Index = 0;
+
+/* ======= INICIO ======= */
+function initGame(){
+  score = 0;
+  hits = 0;
+  totalTasks = level1Pairs.length + level2Data.questions.length + level3Texts.length;
+  updateScoreUI();
+  showLevel(0); // pantalla inicio
+}
+
+function updateScoreUI(){
+  document.getElementById("score").textContent = score;
+  document.getElementById("hits").textContent = hits;
+  document.getElementById("total").textContent = totalTasks;
+  const progress = totalTasks>0 ? (hits / totalTasks)*100 : 0;
+  document.getElementById("progressBarInner").style.width = progress + "%";
+}
+
+/* ======= CAMBIO DE NIVEL ======= */
+function showLevel(level){
+  currentLevel = level;
+  const main = document.getElementById("mainArea");
+  const feedback = document.getElementById("feedback");
+  feedback.textContent = "";
+  feedback.className = "";
+
+  document.getElementById("levelInfo").textContent =
+    level===0 ? "Pantalla de inicio" : `Nivel ${level} de 3`;
+
+  if(level===0){
+    main.innerHTML = `
+      <div class="card center">
+        <h2 class="titleMain">👀 ¡Bienvenido/a, pequeño reportero!</h2>
+        <p class="subtitle">
+          En este juego aprenderás qué son los textos informativos mientras juegas.
+        </p>
+        <p style="font-size:13px;margin-bottom:10px;">
+          Tendrás <strong>3 niveles</strong>: emparejar imágenes, leer y responder, 
+          y clasificar textos en “informa” o “cuento”.
+        </p>
+        <button class="btn" onclick="startLevel1()">Comenzar Nivel 1</button>
+      </div>
+    `;
+    return;
+  }
+
+  if(level===1){
+    renderLevel1();
+  }else if(level===2){
+    renderLevel2();
+  }else if(level===3){
+    renderLevel3();
+  }
+}
+
+/* ======= INSTRUCCIONES ======= */
+function showInstructions(){
+  const msg = 
+`NIVEL 1: Empareja cada imagen con el texto que la describe. 
+NIVEL 2: Lee el texto informativo y responde las preguntas.
+NIVEL 3: Decide si el texto INFORMA (da datos) o CUENTA una historia.`;
+  alert(msg);
+}
+
+/* ==========================================================
+   NIVEL 1 – EMPAREJAR IMAGEN – TEXTO
+========================================================== */
+function startLevel1(){
+  showLevel(1);
+}
+
+function renderLevel1(){
+  selectedCard = null;
+  const main = document.getElementById("mainArea");
+
+  const shuffledImages = shuffleArray(level1Pairs.slice());
+  const shuffledTexts = shuffleArray(level1Pairs.slice());
+
+  let html = `
+    <h2 class="titleMain">Nivel 1 – ¿De qué trata la noticia?</h2>
+    <p class="subtitle">
+      Une cada imagen con el texto informativo que la describe. 
+      Haz clic primero en un texto y luego en una imagen.
+    </p>
+    <div class="level1-layout">
+      <div class="card">
+        <h3 style="font-size:14px;margin-bottom:6px;">🖼️ Imágenes</h3>
+        <div class="imageGrid">
+  `;
+  shuffledImages.forEach(item=>{
+    html += `
+      <div class="imgCard clickable" data-type="image" data-id="${item.id}" onclick="selectCard(this)">
+        <span class="emoji">${item.emoji}</span>
+        <span style="font-size:11px;color:#345;">Haz clic para emparejar</span>
+      </div>
+    `;
+  });
+  html += `
+        </div>
+      </div>
+      <div class="card">
+        <h3 style="font-size:14px;margin-bottom:6px;">📄 Textos informativos</h3>
+        <div class="textGrid">
+  `;
+  shuffledTexts.forEach(item=>{
+    html += `
+      <div class="textCard clickable" data-type="text" data-id="${item.id}" onclick="selectCard(this)">
+        ${item.text}
+      </div>
+    `;
+  });
+  html += `
+        </div>
+      </div>
+    </div>
+    <div class="center" style="margin-top:8px;">
+      <button class="btn-small btn-secondary" onclick="renderLevel1()">Reiniciar nivel 1</button>
+    </div>
+  `;
+
+  main.innerHTML = html;
+}
+
+/* Lógica selección y emparejamiento */
+function selectCard(el){
+  if(el.classList.contains("correct")) return; // ya emparejada
+
+  const type = el.getAttribute("data-type");
+  const id = el.getAttribute("data-id");
+
+  // si no hay selección previa
+  if(!selectedCard){
+    selectedCard = {type,id,element:el};
+    el.classList.add("selected");
+    return;
+  }
+
+  // si ya había selección y vuelve a hacer clic en el mismo tipo, cambiamos selección
+  if(selectedCard.type === type){
+    if(selectedCard.element){
+      selectedCard.element.classList.remove("selected");
+    }
+    selectedCard = {type,id,element:el};
+    el.classList.add("selected");
+    return;
+  }
+
+  // ahora tenemos uno de texto y uno de imagen
+  const previous = selectedCard;
+  selectedCard = null;
+
+  const feedback = document.getElementById("feedback");
+
+  if(previous.id === id){
+    // correcto
+    previous.element.classList.remove("selected");
+    el.classList.remove("selected");
+    previous.element.classList.add("correct");
+    el.classList.add("correct");
+
+    hits++;
+    score += 5;
+    updateScoreUI();
+    feedback.textContent = "✅ Muy bien, emparejaste un texto con su imagen.";
+    feedback.className = "ok";
+
+    // ¿todos listos?
+    checkLevel1Complete();
+  }else{
+    // incorrecto
+    previous.element.classList.remove("selected");
+    el.classList.add("incorrectFlash");
+    setTimeout(()=>el.classList.remove("incorrectFlash"),300);
+    feedback.textContent = "❌ Intenta de nuevo, lee bien el texto y observa la imagen.";
+    feedback.className = "bad";
+  }
+}
+
+function checkLevel1Complete(){
+  const remaining = document.querySelectorAll(".textCard:not(.correct)").length;
+  if(remaining===0){
+    const main = document.getElementById("mainArea");
+    const extraMsg = `
+      <div class="center" style="margin-top:10px;">
+        <button class="btn btn-success" onclick="startLevel2()">Continuar al Nivel 2</button>
+      </div>
+    `;
+    main.insertAdjacentHTML("beforeend", extraMsg);
+    const feedback = document.getElementById("feedback");
+    feedback.textContent = "🎉 ¡Excelente! Has completado todos los emparejamientos.";
+    feedback.className = "ok";
+  }
+}
+
+/* ==========================================================
+   NIVEL 2 – TEXTO + PREGUNTAS
+========================================================== */
+function startLevel2(){
+  answeredQuestions = 0;
+  showLevel(2);
+}
+
+function renderLevel2(){
+  const main = document.getElementById("mainArea");
+  let html = `
+    <h2 class="titleMain">Nivel 2 – Descubre la información</h2>
+    <p class="subtitle">
+      Lee el texto informativo y responde las preguntas. 
+      Piensa: ¿qué datos importantes me está dando?
+    </p>
+    <div class="infoText">
+      <strong>${level2Data.title}</strong><br><br>
+      ${level2Data.text.replace(/\n/g,"<br>")}
+    </div>
+  `;
+
+  level2Data.questions.forEach((qObj, idx)=>{
+    html += `
+      <div class="questionBlock" data-qindex="${idx}">
+        <p><strong>Pregunta ${idx+1}:</strong> ${qObj.q}</p>
+        <div class="optionsRow">
+    `;
+    qObj.options.forEach((opt, i)=>{
+      html += `
+        <button class="optionBtn" onclick="answerQuestion(${idx},${i},this)">
+          ${opt}
+        </button>
+      `;
+    });
+    html += `
+        </div>
+      </div>
+    `;
+  });
+
+  html += `
+    <div class="center" style="margin-top:10px;">
+      <button class="btn-small btn-secondary" onclick="renderLevel2()">Reiniciar nivel 2</button>
+    </div>
+  `;
+
+  main.innerHTML = html;
+}
+
+/* Contestar pregunta */
+function answerQuestion(qIndex,optIndex,btn){
+  const qData = level2Data.questions[qIndex];
+  const buttons = btn.parentElement.querySelectorAll(".optionBtn");
+  // si ya fue respondida (se marca por tener clase correctOpt o wrongOpt en cualquiera)
+  let alreadyAnswered = false;
+  buttons.forEach(b=>{
+    if(b.classList.contains("correctOpt") || b.classList.contains("wrongOpt")){
+      alreadyAnswered = true;
+    }
+  });
+
+  const feedback = document.getElementById("feedback");
+
+  if(alreadyAnswered){
+    feedback.textContent = "ℹ️ Ya respondiste esta pregunta. Sigue con las demás.";
+    feedback.className = "";
+    return;
+  }
+
+  if(optIndex === qData.correctIndex){
+    btn.classList.add("correctOpt");
+    hits++;
+    score += 5;
+    feedback.textContent = "✅ ¡Muy bien! Has encontrado la información correcta.";
+    feedback.className = "ok";
+  }else{
+    btn.classList.add("wrongOpt");
+    // marcamos la correcta también para retroalimentación
+    buttons[qData.correctIndex].classList.add("correctOpt");
+    feedback.textContent = "❌ No es esa. Observa qué respuesta es la correcta (se marca en verde).";
+    feedback.className = "bad";
+  }
+
+  updateScoreUI();
+  answeredQuestions++;
+
+  if(answeredQuestions === level2Data.questions.length){
+    // todas respondidas
+    const main = document.getElementById("mainArea");
+    const extraMsg = `
+      <div class="center" style="margin-top:10px;">
+        <button class="btn btn-success" onclick="startLevel3()">Ir al Nivel 3</button>
+      </div>
+    `;
+    main.insertAdjacentHTML("beforeend", extraMsg);
+    feedback.textContent += " 🎉 Has respondido todas las preguntas de este nivel.";
+    feedback.className = "ok";
+  }
+}
+
+/* ==========================================================
+   NIVEL 3 – CLASIFICAR TEXTOS
+========================================================== */
+function startLevel3(){
+  level3Index = 0;
+  showLevel(3);
+}
+
+function renderLevel3(){
+  const main = document.getElementById("mainArea");
+
+  const current = level3Texts[level3Index];
+
+  let html = `
+    <h2 class="titleMain">Nivel 3 – ¿Informa o cuenta una historia?</h2>
+    <p class="subtitle">
+      Lee el texto y elige si es un <strong>texto informativo</strong> (da datos reales) 
+      o un <strong>cuento</strong> (narra algo imaginario).
+    </p>
+    <div class="level3-layout">
+      <div class="textBoxLevel3">
+        ${current.text}
+      </div>
+      <div class="choiceButtons center">
+        <button class="btn" onclick="classifyText('informativo')">Informa (texto informativo)</button>
+        <button class="btn btn-secondary" onclick="classifyText('cuento')">Cuenta una historia (cuento)</button>
+        <div style="margin-top:8px;font-size:11px;color:#555;">
+          Texto ${level3Index+1} de ${level3Texts.length}
+        </div>
+      </div>
+    </div>
+    <div class="center" style="margin-top:10px;">
+      <button class="btn-small btn-secondary" onclick="restartLevel3()">Reiniciar nivel 3</button>
+    </div>
+  `;
+
+  main.innerHTML = html;
+}
+
+function classifyText(choice){
+  const current = level3Texts[level3Index];
+  const feedback = document.getElementById("feedback");
+
+  if(choice === current.type){
+    hits++;
+    score += 5;
+    feedback.textContent = "✅ Correcto, has identificado bien el tipo de texto.";
+    feedback.className = "ok";
+  }else{
+    feedback.textContent = "❌ No corresponde. Piensa si da datos reales o si es algo imaginario.";
+    feedback.className = "bad";
+  }
+  updateScoreUI();
+
+  level3Index++;
+  if(level3Index < level3Texts.length){
+    setTimeout(()=>renderLevel3(),500);
+  }else{
+    setTimeout(showFinalSummary,500);
+  }
+}
+
+function restartLevel3(){
+  level3Index = 0;
+  renderLevel3();
+}
+
+/* ======= RESUMEN FINAL ======= */
+function showFinalSummary(){
+  const main = document.getElementById("mainArea");
+  let mensaje;
+  if(score >= totalTasks*4){
+    mensaje = "🌟 ¡Fantástico! Eres un gran reportero explorador. Ya sabes mucho sobre textos informativos.";
+  }else if(score >= totalTasks*3){
+    mensaje = "👏 Muy bien. Has aprendido bastante, puedes volver a jugar para seguir mejorando.";
+  }else{
+    mensaje = "💪 Buen intento. Vuelve a jugar algunos niveles para reforzar lo aprendido.";
+  }
+
+  main.innerHTML = `
+    <div class="card center">
+      <h2 class="titleMain">Resumen del juego</h2>
+      <p class="subtitle">Has terminado los 3 niveles de Reporteros Exploradores.</p>
+      <p style="font-size:13px;margin-bottom:6px;">
+        Puntaje final: <strong>${score}</strong> <br>
+        Aciertos: <strong>${hits}</strong> de <strong>${totalTasks}</strong> actividades.
+      </p>
+      <p style="font-size:13px;margin-bottom:10px;">
+        ${mensaje}
+      </p>
+      <button class="btn" onclick="initGame()">Volver a jugar desde el inicio</button>
+    </div>
+  `;
+  const feedback = document.getElementById("feedback");
+  feedback.textContent = "";
+  feedback.className = "";
+}
+
+/* ======= UTILIDAD: mezclar array ======= */
+function shuffleArray(arr){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+  return a;
+}
+
+/* ======= INICIALIZAR ======= */
+initGame();
+</script>
+</body>
+</html>
